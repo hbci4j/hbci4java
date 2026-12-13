@@ -86,6 +86,11 @@ public abstract class AbstractPinTanPassport extends AbstractHBCIPassport
     private final static String CACHE_KEY_SCA_STEP = "__sca_step__";
 
     /**
+     * BLZ der Consorsbank. Benoetigt bei der VoP-Freigabe eine abweichende Segment-Reihenfolge.
+     */
+    private final static String CONSORSBANK_BLZ = "76030080";
+
+    /**
      * Hier speichern wir, ob wir eine SCA-Ausnahme fuer einen GV von der Bank erhalten haben
      */
     public final static String KEY_PD_SCA = "__pintan_sca___";
@@ -761,6 +766,21 @@ public abstract class AbstractPinTanPassport extends AbstractHBCIPassport
         return true;
     }
     
+    /**
+     * Sucht in der Nachricht nach einer VoP-Freigabe (HKVPA).
+     * @param message die Nachricht.
+     * @return die VoP-Freigabe oder NULL.
+     */
+    private static HBCIJobImpl findVoPAuth(HBCIMessage message)
+    {
+        for (HBCIJobImpl t:message.getTasks())
+        {
+            if (t instanceof GVVoPAuth)
+                return t;
+        }
+        return null;
+    }
+
     /**
      * Prueft, ob der Auftrag erneut mit HKTAN gesendet werden soll.
      * Manche Banken lehnen einen Auftrag, fuer den laut HIPINS keine TAN erforderlich ist, ohne HKTAN mit 9075
@@ -1762,8 +1782,19 @@ public abstract class AbstractPinTanPassport extends AbstractHBCIPassport
                     HBCIUtils.log("process variant 2: adding new task HKTAN(p=4) to current message",HBCIUtils.LOG_DEBUG);
                     hktan.setProcess(KnownTANProcess.PROCESS2_STEP1);
     
-                    // das HKTAN direkt dahinter - in der selben Nachricht
-                    message.append(hktan);
+                    // Consorsbank lehnt bei der VoP-Freigabe die Reihenfolge [HKVPA, Auftrag, HKTAN] mit 9110
+                    // "Unbekannter Aufbau" ab und akzeptiert nur [HKTAN, HKVPA, Auftrag].
+                    final HBCIJobImpl vopAuth = CONSORSBANK_BLZ.equals(this.getBLZ()) ? findVoPAuth(message) : null;
+                    if (vopAuth != null)
+                    {
+                        HBCIUtils.log("Consorsbank: adding HKTAN(p=4) before HKVPA",HBCIUtils.LOG_DEBUG);
+                        message.prepend(vopAuth,hktan);
+                    }
+                    else
+                    {
+                        // das HKTAN direkt dahinter - in der selben Nachricht
+                        message.append(hktan);
+                    }
                     
                     // Neue Nachricht fuer das zweite HKTAN
                     HBCIUtils.log("process variant 2: creating new msg with HKTAN(p=2,orderref=DELAYED)",HBCIUtils.LOG_DEBUG);
