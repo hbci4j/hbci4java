@@ -23,7 +23,6 @@ package org.kapott.hbci.GV;
 
 import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatzDK;
 import org.kapott.hbci.manager.HBCIHandler;
-import org.kapott.hbci.manager.LogFilter;
 
 /**
  * Implementierung des von einigen Kreditinstituten angebotenen
@@ -46,10 +45,5 @@ public class GVKreditkartenUmsatzDK extends AbstractGVKreditkartenUmsatz<GVRKred
     public GVKreditkartenUmsatzDK(HBCIHandler handler)
     {
         super(handler,getLowlevelName(),new GVRKreditkartenUmsatzDK());
-
-        addConstraint("my.country",      "KTV.KIK.country", "DE", LogFilter.FILTER_NONE);
-        addConstraint("my.blz",          "KTV.KIK.blz",     null, LogFilter.FILTER_MOST);
-        addConstraint("my.number",       "KTV.number",      null, LogFilter.FILTER_IDS);
-        addConstraint("my.subnumber",    "KTV.subnumber",   "",   LogFilter.FILTER_MOST);
     }
 }

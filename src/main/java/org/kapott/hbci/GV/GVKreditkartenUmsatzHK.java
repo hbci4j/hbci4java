@@ -23,7 +23,6 @@ package org.kapott.hbci.GV;
 
 import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatzHK;
 import org.kapott.hbci.manager.HBCIHandler;
-import org.kapott.hbci.manager.LogFilter;
 
 /**
  * Abruf von Kreditkartenumsaetzen nach FinTS G112 (HKKKU/HIKKU).
@@ -46,13 +45,5 @@ public class GVKreditkartenUmsatzHK extends AbstractGVKreditkartenUmsatz<GVRKred
     public GVKreditkartenUmsatzHK(HBCIHandler handler)
     {
         super(handler,getLowlevelName(),new GVRKreditkartenUmsatzHK());
-
-        // Kontoverbindung des Kartenemittenten, Pflicht wenn die BPD sie verlangen (needaccount).
-        // Wie bei DKKKU nur national: Kartenkonten haben in den UPD meist keine IBAN, eine
-        // uebernommene BIC ohne IBAN waere eine unvollstaendige Kontoverbindung (9160).
-        addConstraint("my.country",      "KTV.KIK.country", "",   LogFilter.FILTER_NONE);
-        addConstraint("my.blz",          "KTV.KIK.blz",     "",   LogFilter.FILTER_MOST);
-        addConstraint("my.number",       "KTV.number",      "",   LogFilter.FILTER_IDS);
-        addConstraint("my.subnumber",    "KTV.subnumber",   "",   LogFilter.FILTER_MOST);
     }
 }

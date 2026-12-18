@@ -33,8 +33,7 @@ import org.kapott.hbci.status.HBCIMsgStatus;
 /**
  * Gemeinsame Basis fuer den Abruf von Kreditkartenumsaetzen per DKKKU
  * ({@link GVKreditkartenUmsatzDK}) und per HKKKU nach FinTS G112
- * ({@link GVKreditkartenUmsatzHK}). Beide haben dieselben Parameter, die
- * Ableitungen legen nur die Kontoverbindung des Kartenemittenten ({@code my}) fest.
+ * ({@link GVKreditkartenUmsatzHK}). Beide haben dieselben Parameter.
  * @param <T> die Ergebnisklasse.
  */
 public abstract class AbstractGVKreditkartenUmsatz<T extends AbstractGVRKreditkartenUmsatz> extends HBCIJobImpl<T>
@@ -49,6 +48,12 @@ public abstract class AbstractGVKreditkartenUmsatz<T extends AbstractGVRKreditka
     {
         super(handler,lowlevelName,result);
 
+        // Kontoverbindung des Kartenemittenten. Bei HKKKU Pflicht, wenn die BPD sie verlangen
+        // (needaccount). Nur national: Kartenkonten haben in den UPD meist keine IBAN.
+        addConstraint("my.country",      "KTV.KIK.country", "DE", LogFilter.FILTER_NONE);
+        addConstraint("my.blz",          "KTV.KIK.blz",     "",   LogFilter.FILTER_MOST);
+        addConstraint("my.number",       "KTV.number",      "",   LogFilter.FILTER_IDS);
+        addConstraint("my.subnumber",    "KTV.subnumber",   "",   LogFilter.FILTER_MOST);
         addConstraint("cardnumber",      "cardnumber",      null, LogFilter.FILTER_IDS);
         addConstraint("cardsubnumber",   "cardsubnumber",   "",   LogFilter.FILTER_MOST);
         addConstraint("startdate",       "startdate",       "",   LogFilter.FILTER_NONE);
