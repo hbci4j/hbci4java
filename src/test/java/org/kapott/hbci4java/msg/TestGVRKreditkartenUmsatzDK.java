@@ -28,12 +28,12 @@ import java.util.Properties;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kapott.hbci.GV_Result.GVRKUms.UmsLine;
-import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatz;
+import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatzDK;
 
 /**
  * Tests fuer die Konvertierung der proprietaeren DIKKU-Umsatzfelder.
  */
-public class TestGVRKreditkartenUmsatz
+public class TestGVRKreditkartenUmsatzDK
 {
     /**
      * Prueft Datum, Vorzeichen, Originalbetrag und Beschreibung.
@@ -54,7 +54,7 @@ public class TestGVRKreditkartenUmsatz
         data.setProperty("tx.purpose","Test purchase");
         data.setProperty("tx.location","Test city");
 
-        GVRKreditkartenUmsatz result = new GVRKreditkartenUmsatz();
+        GVRKreditkartenUmsatzDK result = new GVRKreditkartenUmsatzDK();
         result.addTransaction(data,"tx");
 
         List<UmsLine> lines = result.getFlatData();
@@ -75,7 +75,7 @@ public class TestGVRKreditkartenUmsatz
         Properties data = new Properties();
         data.setProperty("tx.bookingdate","2026-05-20");
         data.setProperty("tx.valuedate","2026-05-20");
-        new GVRKreditkartenUmsatz().addTransaction(data,"tx");
+        new GVRKreditkartenUmsatzDK().addTransaction(data,"tx");
     }
 
     /**
@@ -89,6 +89,6 @@ public class TestGVRKreditkartenUmsatz
         data.setProperty("tx.valuedate","2026-02-28");
         data.setProperty("tx.value","1.00");
         data.setProperty("tx.currency","EUR");
-        new GVRKreditkartenUmsatz().addTransaction(data,"tx");
+        new GVRKreditkartenUmsatzDK().addTransaction(data,"tx");
     }
 }
