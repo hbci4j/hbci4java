@@ -478,6 +478,34 @@ Umsätze eines Kreditkartenkontos abgeholt werden (DKKKU/DIKKU).</p>
 </table>
 
 <hr size="1" noshade="noshade"/>
+<h3><a name="kreditkartenumsaetze">Kreditkartenumsätze anzeigen (G112)</a></h3>
+<p>Umsätze eines Kreditkartenkontos nach FinTS G112 (HKKKU/HIKKU). Parameter und Ergebnis
+entsprechen <a href="#kreditkartenumsatz">DKKKU</a>.</p>
+<table cellpadding="3">
+  <tr valign="top"><td><em>Highlevel-Name</em></td><td><code>KreditkartenUmsaetze</code></td><td></td></tr>
+  <tr valign="top"><td><em>Highlevel-Parameter</em></td><td></td><td></td></tr>
+    <tr valign="top"><td></td><td><code>my</code></td><td>Konto</td><td>optional</td><td>Kontoverbindung des Kartenemittenten, Pflicht wenn die BPD sie verlangen (<code>needaccount</code>)</td></tr>
+    <tr valign="top"><td></td><td><code>cardnumber</code></td><td>String</td><td>obligatorisch</td><td>Hauptkartennummer</td></tr>
+    <tr valign="top"><td></td><td><code>cardsubnumber</code></td><td>String</td><td>optional</td><td>Kartenkonto- bzw. Kundennummer, wenn die UPD sie als Unterkontomerkmal liefern</td></tr>
+    <tr valign="top"><td></td><td><code>startdate</code></td><td>Date</td><td>optional</td><td>Nur Umsätze ab diesem Buchungstag abholen</td></tr>
+    <tr valign="top"><td></td><td><code>enddate</code></td><td>Date</td><td>optional</td><td>Nur Umsätze bis zu diesem Buchungstag abholen</td></tr>
+    <tr valign="top"><td></td><td><code>maxentries</code></td><td>String</td><td>optional</td><td>Maximale Anzahl der Einträge je Antwort</td></tr>
+  <tr valign="top"><td><em>Rückgabedaten-Klasse</em></td><td><a href="../GV_Result/GVRKreditkartenUmsaetze.html"><code>GVRKreditkartenUmsaetze</code></a></td><td></td></tr>
+</table>
+
+<hr size="1" noshade="noshade"/>
+<h3><a name="kreditkartensaldo">Kreditkartensaldo abfragen (G112)</a></h3>
+<p>Saldo eines Kreditkartenkontos nach FinTS G112 (HKKKS/HIKKS).</p>
+<table cellpadding="3">
+  <tr valign="top"><td><em>Highlevel-Name</em></td><td><code>KreditkartenSaldo</code></td><td></td></tr>
+  <tr valign="top"><td><em>Highlevel-Parameter</em></td><td></td><td></td></tr>
+    <tr valign="top"><td></td><td><code>my</code></td><td>Konto</td><td>optional</td><td>Kontoverbindung des Kartenemittenten, Pflicht wenn die BPD sie verlangen (<code>needaccount</code>)</td></tr>
+    <tr valign="top"><td></td><td><code>cardnumber</code></td><td>String</td><td>obligatorisch</td><td>Hauptkartennummer</td></tr>
+    <tr valign="top"><td></td><td><code>cardsubnumber</code></td><td>String</td><td>optional</td><td>Kartenkonto- bzw. Kundennummer, wenn die UPD sie als Unterkontomerkmal liefern</td></tr>
+  <tr valign="top"><td><em>Rückgabedaten-Klasse</em></td><td><a href="../GV_Result/GVRSaldoReq.html"><code>GVRSaldoReq</code></a></td><td></td></tr>
+</table>
+
+<hr size="1" noshade="noshade"/>
 <h3><a name="kumsnew">Neue Kontoumsätze anzeigen</a></h3>
 <p>Mit diesem Geschäftsvorfall kann eine Übersicht über die Kontoumsatzdaten
 eines Kontos abgeholt werden. Dabei werden nur die Umsatzdaten zurückgegeben, die

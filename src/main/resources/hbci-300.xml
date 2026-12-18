@@ -1379,6 +1379,72 @@
             <DE name="canmaxentries" type="JN"/>
             <DE name="canrange" type="JN"/>
         </DEGdef>
+
+        <!-- FinTS 3.0 G112 (HKKKU/HKKKS). Betraege wie bei DIKKU als Text,
+             die Umrechnung erfolgt in den Ergebnisklassen. -->
+        <DEGdef id="ParKreditkartenUmsaetze1">
+            <DE name="timerange" type="Num" maxsize="4"/>
+            <DE name="canmaxentries" type="JN"/>
+            <DE name="canrange" type="JN"/>
+            <DE name="needaccount" type="JN"/>
+        </DEGdef>
+
+        <DEGdef id="ParKreditkartenSaldo1">
+            <DE name="needaccount" type="JN"/>
+        </DEGdef>
+
+        <DEGdef id="KartenBetrag">
+            <DE name="value" type="AN" maxsize="15"/>
+            <DE name="curr" type="Cur"/>
+        </DEGdef>
+
+        <DEGdef id="KartenBetragSH">
+            <DE name="value" type="AN" maxsize="15"/>
+            <DE name="curr" type="Cur"/>
+            <DE name="CreditDebit" type="Code" maxsize="1"/>
+            <valids path="CreditDebit">
+                <validvalue>C</validvalue>
+                <validvalue>D</validvalue>
+            </valids>
+        </DEGdef>
+
+        <DEGdef id="KartenSaldo">
+            <DE name="CreditDebit" type="Code" maxsize="1"/>
+            <DE name="value" type="AN" maxsize="15"/>
+            <DE name="curr" type="Cur"/>
+            <DE name="date" type="Date"/>
+            <DE name="time" type="Time" minnum="0"/>
+            <valids path="CreditDebit">
+                <validvalue>C</validvalue>
+                <validvalue>D</validvalue>
+            </valids>
+        </DEGdef>
+
+        <DEGdef id="KartenBeschreibung">
+            <DE name="text" type="AN" maxsize="50" minnum="0"/>
+            <DE name="additional" type="AN" maxsize="50" minnum="0"/>
+        </DEGdef>
+
+        <DEGdef id="KartenUmsatz">
+            <DE name="cardnumber" type="AN" maxsize="30"/>
+            <DE name="receiptdate" type="Date"/>
+            <DE name="bookingdate" type="Date"/>
+            <DE name="billingdate" type="Date" minnum="0"/>
+            <DE name="valuedate" type="Date" minnum="0"/>
+            <DEG type="KartenBetragSH" name="original" minnum="0"/>
+            <DE name="exchangerate" type="AN" maxsize="15" minnum="0"/>
+            <DEG type="KartenBetragSH" name="booked"/>
+            <DEG type="KartenBeschreibung" name="description" minnum="4" maxnum="4"/>
+            <DE name="country" type="AN" maxsize="3" minnum="0"/>
+            <DE name="merchant" type="AN" maxsize="140" minnum="0"/>
+            <DE name="terminal" type="AN" maxsize="35" minnum="0"/>
+            <DE name="billed" type="JN" minnum="0"/>
+            <DE name="reference" type="ID" minnum="0"/>
+            <DE name="feecode" type="AN" maxsize="4" minnum="0"/>
+            <DE name="period" type="AN" maxsize="30" minnum="0"/>
+            <DE name="cashfee" type="AN" maxsize="40" minnum="0"/>
+            <DE name="foreignfee" type="AN" maxsize="40" minnum="0"/>
+        </DEGdef>
         
         <DEGdef id="CamtBooked">
             <!-- Die erlaubte Maximalanzahl ist nicht spezifiziert. Da steht nur "n" als Anzahl -->
@@ -4840,6 +4906,75 @@
 
             <value path="SegHead.code">DIKKUS</value>
             <value path="SegHead.version">2</value>
+        </SEGdef>
+
+        <!-- FinTS 3.0 G112, C.12.1 -->
+        <SEGdef id="KreditkartenUmsaetze1">
+            <DEG type="SegHeadUser" name="SegHead"/>
+            <DEG type="KTVInt" name="KTV" minnum="0"/>
+            <DE name="cardnumber" type="AN" maxsize="30"/>
+            <DE name="cardsubnumber" type="ID" minnum="0"/>
+            <DE name="startdate" type="Date" minnum="0"/>
+            <DE name="enddate" type="Date" minnum="0"/>
+            <DE name="maxentries" type="Num" maxsize="4" minnum="0"/>
+            <DE name="offset" type="AN" maxsize="35" minnum="0"/>
+
+            <value path="SegHead.code">HKKKU</value>
+            <value path="SegHead.version">1</value>
+        </SEGdef>
+        <SEGdef id="KreditkartenUmsaetzeRes1">
+            <DEG type="SegHeadInst" name="SegHead"/>
+            <DE name="cardnumber" type="AN" maxsize="30"/>
+            <DE name="cardsubnumber" type="ID" minnum="0"/>
+            <DEG type="KartenSaldo" name="balance" minnum="0"/>
+            <DE name="lastdate" type="Date" minnum="0"/>
+            <DE name="nextdate" type="Date" minnum="0"/>
+            <DEG type="KartenUmsatz" name="transactions" minnum="0" maxnum="9999"/>
+
+            <value path="SegHead.code">HIKKU</value>
+            <value path="SegHead.version">1</value>
+        </SEGdef>
+        <SEGdef id="KreditkartenUmsaetzePar1">
+            &GVP2;
+            <DEG type="ParKreditkartenUmsaetze1" name="ParKreditkartenUmsaetze"/>
+
+            &SecClassValids;
+
+            <value path="SegHead.code">HIKKUS</value>
+            <value path="SegHead.version">1</value>
+        </SEGdef>
+
+        <!-- FinTS 3.0 G112, C.12.2 -->
+        <SEGdef id="KreditkartenSaldo1">
+            <DEG type="SegHeadUser" name="SegHead"/>
+            <DEG type="KTVInt" name="KTV" minnum="0"/>
+            <DE name="cardnumber" type="AN" maxsize="30"/>
+            <DE name="cardsubnumber" type="ID" minnum="0"/>
+
+            <value path="SegHead.code">HKKKS</value>
+            <value path="SegHead.version">1</value>
+        </SEGdef>
+        <SEGdef id="KreditkartenSaldoRes1">
+            <DEG type="SegHeadInst" name="SegHead"/>
+            <DE name="cardnumber" type="AN" maxsize="30"/>
+            <DE name="cardsubnumber" type="ID" minnum="0"/>
+            <DEG type="KartenSaldo" name="balance"/>
+            <DEG type="KartenBetragSH" name="available" minnum="0"/>
+            <DEG type="KartenBetrag" name="authorizations" minnum="0"/>
+            <DEG type="KartenBetrag" name="limit" minnum="0"/>
+            <DE name="nextdate" type="Date" minnum="0"/>
+
+            <value path="SegHead.code">HIKKS</value>
+            <value path="SegHead.version">1</value>
+        </SEGdef>
+        <SEGdef id="KreditkartenSaldoPar1">
+            &GVP2;
+            <DEG type="ParKreditkartenSaldo1" name="ParKreditkartenSaldo"/>
+
+            &SecClassValids;
+
+            <value path="SegHead.code">HIKKSS</value>
+            <value path="SegHead.version">1</value>
         </SEGdef>
 
         
@@ -8628,6 +8763,8 @@
             <SEG type="KUmsZeit7" minnum="0"/>
             <SEG type="KUmsZeitCamt1" minnum="0"/>
             <SEG type="KreditkartenUmsatz2" minnum="0"/>
+            <SEG type="KreditkartenUmsaetze1" minnum="0"/>
+            <SEG type="KreditkartenSaldo1" minnum="0"/>
             <SEG type="Last2" minnum="0"/>
             <SEG type="Last3" minnum="0"/>
             <SEG type="Last4" minnum="0"/>
@@ -8809,6 +8946,8 @@
             <SEG type="KUmsZeitRes7" minnum="0"/>
             <SEG type="KUmsZeitCamtRes1" minnum="0"/>
             <SEG type="KreditkartenUmsatzRes2" minnum="0"/>
+            <SEG type="KreditkartenUmsaetzeRes1" minnum="0"/>
+            <SEG type="KreditkartenSaldoRes1" minnum="0"/>
             <SEG type="LastSEPARes1" minnum="0"/>
             <SEG type="LastCOR1SEPARes1" minnum="0"/>
             <SEG type="LastB2BSEPARes1" minnum="0"/>
@@ -8965,6 +9104,8 @@
             <SEG type="KUmsZeitPar7" minnum="0"/>
             <SEG type="KUmsZeitCamtPar1" minnum="0"/>
             <SEG type="KreditkartenUmsatzPar2" minnum="0"/>
+            <SEG type="KreditkartenUmsaetzePar1" minnum="0"/>
+            <SEG type="KreditkartenSaldoPar1" minnum="0"/>
             <SEG type="LastPar2" minnum="0"/>
             <SEG type="LastPar3" minnum="0"/>
             <SEG type="LastPar4" minnum="0"/>
