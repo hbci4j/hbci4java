@@ -23,7 +23,7 @@ package org.kapott.hbci.GV;
 
 import java.util.Properties;
 
-import org.kapott.hbci.GV_Result.GVRKreditkartenUmsaetze;
+import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatzHK;
 import org.kapott.hbci.GV_Result.GVRSaldoReq;
 import org.kapott.hbci.exceptions.HBCI_Exception;
 import org.kapott.hbci.manager.HBCIHandler;
@@ -38,21 +38,21 @@ import org.kapott.hbci.structures.Saldo;
  * Das Ergebnis ist ein normales {@link GVRSaldoReq}: aktueller Saldo als
  * {@code ready}, verfuegbarer Betrag als {@code available}, Kreditrahmen als {@code kredit}.
  */
-public class GVKreditkartenSaldo extends HBCIJobImpl<GVRSaldoReq>
+public class GVKreditkartenSaldoHK extends HBCIJobImpl<GVRSaldoReq>
 {
     /**
      * @return der Lowlevelname.
      */
     public static String getLowlevelName()
     {
-        return "KreditkartenSaldo";
+        return "KreditkartenSaldoHK";
     }
 
     /**
      * ct.
      * @param handler der HBCI-Handler.
      */
-    public GVKreditkartenSaldo(HBCIHandler handler)
+    public GVKreditkartenSaldoHK(HBCIHandler handler)
     {
         super(handler,getLowlevelName(),new GVRSaldoReq());
 
@@ -91,15 +91,15 @@ public class GVKreditkartenSaldo extends HBCIJobImpl<GVRSaldoReq>
             info.konto.subnumber = result.getProperty(header + ".cardsubnumber");
 
             info.ready = new Saldo();
-            info.ready.value = GVRKreditkartenUmsaetze.parseValue(result,header + ".balance");
+            info.ready.value = GVRKreditkartenUmsatzHK.parseValue(result,header + ".balance");
             info.ready.timestamp = HBCIUtils.strings2DateTimeISO(result.getProperty(header + ".balance.date"),
                                                                  result.getProperty(header + ".balance.time"));
 
             if (result.getProperty(header + ".available.value") != null)
-                info.available = GVRKreditkartenUmsaetze.parseValue(result,header + ".available");
+                info.available = GVRKreditkartenUmsatzHK.parseValue(result,header + ".available");
 
             if (result.getProperty(header + ".limit.value") != null)
-                info.kredit = GVRKreditkartenUmsaetze.parseValue(result,header + ".limit");
+                info.kredit = GVRKreditkartenUmsatzHK.parseValue(result,header + ".limit");
 
             jobResult.store(info);
         }

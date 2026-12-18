@@ -22,12 +22,6 @@
 package org.kapott.hbci.GV_Result;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
 import java.util.Properties;
 
 import org.kapott.hbci.manager.HBCIUtilsInternal;
@@ -36,28 +30,23 @@ import org.kapott.hbci.tools.StringUtil;
 
 /**
  * Ergebnis des Kreditkarten-Umsatzabrufs HKKKU/HIKKU nach FinTS G112.
- *
- * Die Buchungen werden wie bei {@link GVRKreditkartenUmsatz} als normale
- * {@link GVRKUms.UmsLine} bereitgestellt, damit Anwendungen ihre bestehende
- * Umsatzverarbeitung wiederverwenden koennen.
  */
-public class GVRKreditkartenUmsaetze extends GVRKUms
+public class GVRKreditkartenUmsatzHK extends AbstractGVRKreditkartenUmsatz
 {
-    private final List<UmsLine> booked = new ArrayList<UmsLine>();
-
     /**
      * Fuegt einen von HBCI4Java dekodierten HIKKU-Umsatz hinzu.
      * @param data dekodierte Nachrichtendaten.
      * @param header Property-Prefix des Umsatzes.
      */
+    @Override
     public void addTransaction(Properties data, String header)
     {
         UmsLine line = new UmsLine();
-        line.bdate = parseDate(data.getProperty(header + ".bookingdate"));
+        line.bdate = parseDate(data.getProperty(header + ".bookingdate"),"Buchungsdatum");
 
         // Die Valuta ist in G112 optional. Ersatzweise das Buchungsdatum.
         String valuta = data.getProperty(header + ".valuedate");
-        line.valuta = valuta != null ? parseDate(valuta) : line.bdate;
+        line.valuta = valuta != null ? parseDate(valuta,"Valutadatum") : line.bdate;
 
         line.value = parseValue(data,header + ".booked");
         line.customerref = StringUtil.normalize(data.getProperty(header + ".reference"));
@@ -82,25 +71,7 @@ public class GVRKreditkartenUmsaetze extends GVRKUms
                 line.orig_value = new Value(original,currency);
         }
         line.addUsage(purpose != null ? purpose : "-");
-        booked.add(line);
-    }
-
-    /**
-     * @see org.kapott.hbci.GV_Result.GVRKUms#getFlatData()
-     */
-    @Override
-    public List<UmsLine> getFlatData()
-    {
-        return new ArrayList<UmsLine>(booked);
-    }
-
-    /**
-     * @see org.kapott.hbci.GV_Result.GVRKUms#getFlatDataUnbooked()
-     */
-    @Override
-    public List<UmsLine> getFlatDataUnbooked()
-    {
-        return Collections.emptyList();
+        addBooked(line);
     }
 
     /**
@@ -119,18 +90,5 @@ public class GVRKreditkartenUmsaetze extends GVRKUms
     {
         BigDecimal value = new BigDecimal(StringUtil.normalizeDecimal(data.getProperty(path + ".value")));
         return "D".equals(data.getProperty(path + ".CreditDebit")) ? value.negate() : value;
-    }
-
-    private static Date parseDate(String value)
-    {
-        try
-        {
-            LocalDate date = LocalDate.parse(value);
-            return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
-        }
-        catch (RuntimeException e)
-        {
-            throw new IllegalArgumentException("Ungueltiges HIKKU-Datum",e);
-        }
     }
 }

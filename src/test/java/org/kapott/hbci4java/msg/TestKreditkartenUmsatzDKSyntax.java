@@ -35,7 +35,7 @@ import org.kapott.hbci4java.AbstractTest;
 /**
  * Tests fuer die DKKKU/DIKKU-Syntaxregistrierung.
  */
-public class TestKreditkartenUmsatzSyntax extends AbstractTest
+public class TestKreditkartenUmsatzDKSyntax extends AbstractTest
 {
     /**
      * Prueft Parameterreihenfolge, Ergebnisfelder und BPD-Restriktionen.
@@ -44,9 +44,9 @@ public class TestKreditkartenUmsatzSyntax extends AbstractTest
     public void testSyntax()
     {
         HBCIKernelImpl kernel = new HBCIKernelImpl(null,"300");
-        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenUmsatz").contains("2"));
+        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenUmsatzDK").contains("2"));
 
-        List<String> params = kernel.getLowlevelJobParameterNames("KreditkartenUmsatz","2");
+        List<String> params = kernel.getLowlevelJobParameterNames("KreditkartenUmsatzDK","2");
         Assert.assertTrue(params.contains("cardnumber"));
         Assert.assertTrue(params.contains("cardsubnumber"));
         Assert.assertTrue(params.indexOf("my.number") < params.indexOf("cardnumber"));
@@ -56,14 +56,14 @@ public class TestKreditkartenUmsatzSyntax extends AbstractTest
         Assert.assertTrue(params.indexOf("enddate") < params.indexOf("maxentries"));
         Assert.assertTrue(params.indexOf("maxentries") < params.indexOf("offset"));
 
-        List<String> result = kernel.getLowlevelJobResultNames("KreditkartenUmsatz","2");
+        List<String> result = kernel.getLowlevelJobResultNames("KreditkartenUmsatzDK","2");
         Assert.assertTrue(result.contains("transactions.bookingdate"));
         Assert.assertTrue(result.contains("transactions.value"));
         Assert.assertTrue(result.contains("transactions.detail9"));
         Assert.assertTrue(result.contains("transactions.detail10"));
         Assert.assertTrue(result.contains("transactions.detail11"));
 
-        List<String> restrictions = kernel.getLowlevelJobRestrictionNames("KreditkartenUmsatz","2");
+        List<String> restrictions = kernel.getLowlevelJobRestrictionNames("KreditkartenUmsatzDK","2");
         Assert.assertTrue(restrictions.contains("timerange"));
         Assert.assertTrue(restrictions.contains("canmaxentries"));
         Assert.assertTrue(restrictions.contains("canrange"));
@@ -86,7 +86,7 @@ public class TestKreditkartenUmsatzSyntax extends AbstractTest
         data = data.replace("000000000000",String.format("%012d",data.length()));
 
         HBCIKernelImpl kernel = new HBCIKernelImpl(null,"300");
-        kernel.rawNewMsg("KreditkartenUmsatz");
+        kernel.rawNewMsg("KreditkartenUmsatzDK");
         MsgGen gen = kernel.getMsgGen();
         MSG msg = new MSG("CustomMsgRes",data,data.length(),gen);
 
@@ -118,7 +118,7 @@ public class TestKreditkartenUmsatzSyntax extends AbstractTest
         data = data.replace("000000000000",String.format("%012d",data.length()));
 
         HBCIKernelImpl kernel = new HBCIKernelImpl(null,"300");
-        kernel.rawNewMsg("KreditkartenUmsatz");
+        kernel.rawNewMsg("KreditkartenUmsatzDK");
         MsgGen gen = kernel.getMsgGen();
         MSG msg = new MSG("CustomMsgRes",data,data.length(),gen);
 
@@ -153,7 +153,7 @@ public class TestKreditkartenUmsatzSyntax extends AbstractTest
         data = data.replace("000000000000",String.format("%012d",data.length()));
 
         HBCIKernelImpl kernel = new HBCIKernelImpl(null,"300");
-        kernel.rawNewMsg("KreditkartenUmsatz");
+        kernel.rawNewMsg("KreditkartenUmsatzDK");
         MsgGen gen = kernel.getMsgGen();
         new MSG("CustomMsgRes",data,data.length(),gen);
     }

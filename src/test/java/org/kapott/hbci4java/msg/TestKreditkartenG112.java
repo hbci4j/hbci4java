@@ -31,7 +31,7 @@ import java.util.Properties;
 import org.junit.Assert;
 import org.junit.Test;
 import org.kapott.hbci.GV_Result.GVRKUms.UmsLine;
-import org.kapott.hbci.GV_Result.GVRKreditkartenUmsaetze;
+import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatzHK;
 import org.kapott.hbci.manager.HBCIKernelImpl;
 import org.kapott.hbci.manager.MsgGen;
 import org.kapott.hbci.protocol.MSG;
@@ -60,25 +60,25 @@ public class TestKreditkartenG112 extends AbstractTest
     {
         HBCIKernelImpl kernel = new HBCIKernelImpl(null,"300");
 
-        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenUmsaetze").contains("1"));
-        List<String> params = kernel.getLowlevelJobParameterNames("KreditkartenUmsaetze","1");
+        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenUmsatzHK").contains("1"));
+        List<String> params = kernel.getLowlevelJobParameterNames("KreditkartenUmsatzHK","1");
         Assert.assertTrue(params.indexOf("KTV.number") < params.indexOf("cardnumber"));
         Assert.assertTrue(params.indexOf("cardnumber") < params.indexOf("cardsubnumber"));
         Assert.assertTrue(params.indexOf("cardsubnumber") < params.indexOf("startdate"));
         Assert.assertTrue(params.indexOf("startdate") < params.indexOf("enddate"));
         Assert.assertTrue(params.indexOf("enddate") < params.indexOf("maxentries"));
         Assert.assertTrue(params.indexOf("maxentries") < params.indexOf("offset"));
-        List<String> restrictions = kernel.getLowlevelJobRestrictionNames("KreditkartenUmsaetze","1");
+        List<String> restrictions = kernel.getLowlevelJobRestrictionNames("KreditkartenUmsatzHK","1");
         Assert.assertTrue(restrictions.contains("timerange"));
         Assert.assertTrue(restrictions.contains("canmaxentries"));
         Assert.assertTrue(restrictions.contains("canrange"));
         Assert.assertTrue(restrictions.contains("needaccount"));
 
-        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenSaldo").contains("1"));
-        params = kernel.getLowlevelJobParameterNames("KreditkartenSaldo","1");
+        Assert.assertTrue(kernel.getAllLowlevelJobs().get("KreditkartenSaldoHK").contains("1"));
+        params = kernel.getLowlevelJobParameterNames("KreditkartenSaldoHK","1");
         Assert.assertTrue(params.indexOf("KTV.number") < params.indexOf("cardnumber"));
         Assert.assertTrue(params.indexOf("cardnumber") < params.indexOf("cardsubnumber"));
-        Assert.assertTrue(kernel.getLowlevelJobRestrictionNames("KreditkartenSaldo","1").contains("needaccount"));
+        Assert.assertTrue(kernel.getLowlevelJobRestrictionNames("KreditkartenSaldoHK","1").contains("needaccount"));
     }
 
     /**
@@ -87,10 +87,10 @@ public class TestKreditkartenG112 extends AbstractTest
     @Test
     public void testUmsaetze() throws Exception
     {
-        Properties data = parse("KreditkartenUmsaetze","HIKKU:4:1:3+" + CARD + "++C:44,:EUR:20261002+20260930+20261031+" + FULL + "+" + MINIMAL);
+        Properties data = parse("KreditkartenUmsatzHK","HIKKU:4:1:3+" + CARD + "++C:44,:EUR:20261002+20260930+20261031+" + FULL + "+" + MINIMAL);
         String header = prefix(data,".transactions.bookingdate");
 
-        GVRKreditkartenUmsaetze result = new GVRKreditkartenUmsaetze();
+        GVRKreditkartenUmsatzHK result = new GVRKreditkartenUmsatzHK();
         result.addTransaction(data,header + ".transactions");
         result.addTransaction(data,header + ".transactions_2");
         List<UmsLine> lines = result.getFlatData();
@@ -122,11 +122,11 @@ public class TestKreditkartenG112 extends AbstractTest
     @Test
     public void testSaldo() throws Exception
     {
-        Properties data = parse("KreditkartenSaldo","HIKKS:4:1:3+" + CARD + "+ID01+D:12,34:EUR:20261002:091530+100,01:EUR:C+22,:EUR+500,:EUR+20261031");
+        Properties data = parse("KreditkartenSaldoHK","HIKKS:4:1:3+" + CARD + "+ID01+D:12,34:EUR:20261002:091530+100,01:EUR:C+22,:EUR+500,:EUR+20261031");
         String header = prefix(data,".balance.value");
-        assertAmount("-12.34",GVRKreditkartenUmsaetze.parseValue(data,header + ".balance"));
-        assertAmount("100.01",GVRKreditkartenUmsaetze.parseValue(data,header + ".available"));
-        assertAmount("500",GVRKreditkartenUmsaetze.parseValue(data,header + ".limit"));
+        assertAmount("-12.34",GVRKreditkartenUmsatzHK.parseValue(data,header + ".balance"));
+        assertAmount("100.01",GVRKreditkartenUmsatzHK.parseValue(data,header + ".available"));
+        assertAmount("500",GVRKreditkartenUmsatzHK.parseValue(data,header + ".limit"));
         Assert.assertEquals("ID01",data.getProperty(header + ".cardsubnumber"));
     }
 

@@ -1374,7 +1374,7 @@
         </DEGdef>
 
         <!-- Proprietary DKKKU/DIKKU extension used by several institutes. -->
-        <DEGdef id="ParKreditkartenUmsatz2">
+        <DEGdef id="ParKreditkartenUmsatzDK2">
             <DE name="timerange" type="Num" maxsize="4"/>
             <DE name="canmaxentries" type="JN"/>
             <DE name="canrange" type="JN"/>
@@ -1382,14 +1382,14 @@
 
         <!-- FinTS 3.0 G112 (HKKKU/HKKKS). Betraege wie bei DIKKU als Text,
              die Umrechnung erfolgt in den Ergebnisklassen. -->
-        <DEGdef id="ParKreditkartenUmsaetze1">
+        <DEGdef id="ParKreditkartenUmsatzHK1">
             <DE name="timerange" type="Num" maxsize="4"/>
             <DE name="canmaxentries" type="JN"/>
             <DE name="canrange" type="JN"/>
             <DE name="needaccount" type="JN"/>
         </DEGdef>
 
-        <DEGdef id="ParKreditkartenSaldo1">
+        <DEGdef id="ParKreditkartenSaldoHK1">
             <DE name="needaccount" type="JN"/>
         </DEGdef>
 
@@ -1910,7 +1910,7 @@
 
         <!-- Some institutes return a signed value although CreditDebit is
              already present. Keep the proprietary amount field permissive and
-             normalize it in GVRKreditkartenUmsatz. -->
+             normalize it in GVRKreditkartenUmsatzDK. -->
         <DEGdef id="KreditkartenSaldo">
             <DE name="CreditDebit" type="Code" maxsize="1"/>
             <DE name="value" type="AN" maxsize="32"/>
@@ -4873,7 +4873,7 @@
             <value path="SegHead.version">1</value>
         </SEGdef>
 
-        <SEGdef id="KreditkartenUmsatz2">
+        <SEGdef id="KreditkartenUmsatzDK2">
             <DEG type="SegHeadUser" name="SegHead"/>
             <DEG type="KTV2" name="KTV"/>
             <DE name="cardnumber" type="ID"/>
@@ -4886,7 +4886,7 @@
             <value path="SegHead.code">DKKKU</value>
             <value path="SegHead.version">2</value>
         </SEGdef>
-        <SEGdef id="KreditkartenUmsatzRes2">
+        <SEGdef id="KreditkartenUmsatzDKRes2">
             <DEG type="SegHeadInst" name="SegHead"/>
             <DE name="cardnumber" type="ID"/>
             <DE name="reference" type="AN" maxsize="2048" minnum="0"/>
@@ -4898,9 +4898,9 @@
             <value path="SegHead.code">DIKKU</value>
             <value path="SegHead.version">2</value>
         </SEGdef>
-        <SEGdef id="KreditkartenUmsatzPar2">
+        <SEGdef id="KreditkartenUmsatzDKPar2">
             &GVP2;
-            <DEG type="ParKreditkartenUmsatz2" name="ParKreditkartenUmsatz"/>
+            <DEG type="ParKreditkartenUmsatzDK2" name="ParKreditkartenUmsatzDK"/>
 
             &SecClassValids;
 
@@ -4909,7 +4909,7 @@
         </SEGdef>
 
         <!-- FinTS 3.0 G112, C.12.1 -->
-        <SEGdef id="KreditkartenUmsaetze1">
+        <SEGdef id="KreditkartenUmsatzHK1">
             <DEG type="SegHeadUser" name="SegHead"/>
             <DEG type="KTVInt" name="KTV" minnum="0"/>
             <DE name="cardnumber" type="AN" maxsize="30"/>
@@ -4922,7 +4922,7 @@
             <value path="SegHead.code">HKKKU</value>
             <value path="SegHead.version">1</value>
         </SEGdef>
-        <SEGdef id="KreditkartenUmsaetzeRes1">
+        <SEGdef id="KreditkartenUmsatzHKRes1">
             <DEG type="SegHeadInst" name="SegHead"/>
             <DE name="cardnumber" type="AN" maxsize="30"/>
             <DE name="cardsubnumber" type="ID" minnum="0"/>
@@ -4934,9 +4934,9 @@
             <value path="SegHead.code">HIKKU</value>
             <value path="SegHead.version">1</value>
         </SEGdef>
-        <SEGdef id="KreditkartenUmsaetzePar1">
+        <SEGdef id="KreditkartenUmsatzHKPar1">
             &GVP2;
-            <DEG type="ParKreditkartenUmsaetze1" name="ParKreditkartenUmsaetze"/>
+            <DEG type="ParKreditkartenUmsatzHK1" name="ParKreditkartenUmsatzHK"/>
 
             &SecClassValids;
 
@@ -4945,7 +4945,7 @@
         </SEGdef>
 
         <!-- FinTS 3.0 G112, C.12.2 -->
-        <SEGdef id="KreditkartenSaldo1">
+        <SEGdef id="KreditkartenSaldoHK1">
             <DEG type="SegHeadUser" name="SegHead"/>
             <DEG type="KTVInt" name="KTV" minnum="0"/>
             <DE name="cardnumber" type="AN" maxsize="30"/>
@@ -4954,7 +4954,7 @@
             <value path="SegHead.code">HKKKS</value>
             <value path="SegHead.version">1</value>
         </SEGdef>
-        <SEGdef id="KreditkartenSaldoRes1">
+        <SEGdef id="KreditkartenSaldoHKRes1">
             <DEG type="SegHeadInst" name="SegHead"/>
             <DE name="cardnumber" type="AN" maxsize="30"/>
             <DE name="cardsubnumber" type="ID" minnum="0"/>
@@ -4967,9 +4967,9 @@
             <value path="SegHead.code">HIKKS</value>
             <value path="SegHead.version">1</value>
         </SEGdef>
-        <SEGdef id="KreditkartenSaldoPar1">
+        <SEGdef id="KreditkartenSaldoHKPar1">
             &GVP2;
-            <DEG type="ParKreditkartenSaldo1" name="ParKreditkartenSaldo"/>
+            <DEG type="ParKreditkartenSaldoHK1" name="ParKreditkartenSaldoHK"/>
 
             &SecClassValids;
 
@@ -8762,9 +8762,9 @@
             <SEG type="KUmsZeit6" minnum="0"/>
             <SEG type="KUmsZeit7" minnum="0"/>
             <SEG type="KUmsZeitCamt1" minnum="0"/>
-            <SEG type="KreditkartenUmsatz2" minnum="0"/>
-            <SEG type="KreditkartenUmsaetze1" minnum="0"/>
-            <SEG type="KreditkartenSaldo1" minnum="0"/>
+            <SEG type="KreditkartenUmsatzDK2" minnum="0"/>
+            <SEG type="KreditkartenUmsatzHK1" minnum="0"/>
+            <SEG type="KreditkartenSaldoHK1" minnum="0"/>
             <SEG type="Last2" minnum="0"/>
             <SEG type="Last3" minnum="0"/>
             <SEG type="Last4" minnum="0"/>
@@ -8945,9 +8945,9 @@
             <SEG type="KUmsZeitRes6" minnum="0"/>
             <SEG type="KUmsZeitRes7" minnum="0"/>
             <SEG type="KUmsZeitCamtRes1" minnum="0"/>
-            <SEG type="KreditkartenUmsatzRes2" minnum="0"/>
-            <SEG type="KreditkartenUmsaetzeRes1" minnum="0"/>
-            <SEG type="KreditkartenSaldoRes1" minnum="0"/>
+            <SEG type="KreditkartenUmsatzDKRes2" minnum="0"/>
+            <SEG type="KreditkartenUmsatzHKRes1" minnum="0"/>
+            <SEG type="KreditkartenSaldoHKRes1" minnum="0"/>
             <SEG type="LastSEPARes1" minnum="0"/>
             <SEG type="LastCOR1SEPARes1" minnum="0"/>
             <SEG type="LastB2BSEPARes1" minnum="0"/>
@@ -9103,9 +9103,9 @@
             <SEG type="KUmsZeitPar6" minnum="0"/>
             <SEG type="KUmsZeitPar7" minnum="0"/>
             <SEG type="KUmsZeitCamtPar1" minnum="0"/>
-            <SEG type="KreditkartenUmsatzPar2" minnum="0"/>
-            <SEG type="KreditkartenUmsaetzePar1" minnum="0"/>
-            <SEG type="KreditkartenSaldoPar1" minnum="0"/>
+            <SEG type="KreditkartenUmsatzDKPar2" minnum="0"/>
+            <SEG type="KreditkartenUmsatzHKPar1" minnum="0"/>
+            <SEG type="KreditkartenSaldoHKPar1" minnum="0"/>
             <SEG type="LastPar2" minnum="0"/>
             <SEG type="LastPar3" minnum="0"/>
             <SEG type="LastPar4" minnum="0"/>
