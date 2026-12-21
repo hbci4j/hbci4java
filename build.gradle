@@ -18,6 +18,14 @@ eclipse {
   classpath {
     downloadSources = true
   }
+  project {
+    file {
+      whenMerged { p ->
+        p.natures.removeAll { it == 'org.eclipse.buildship.core.gradleprojectnature' }
+        p.buildCommands.removeAll { it.name == 'org.eclipse.buildship.core.gradleprojectbuilder' }
+      }
+    }
+  }
 }
 
 java {
