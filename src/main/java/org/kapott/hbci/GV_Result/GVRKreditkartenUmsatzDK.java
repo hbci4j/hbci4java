@@ -22,12 +22,6 @@
 package org.kapott.hbci.GV_Result;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
 import java.util.Properties;
 
 import org.kapott.hbci.structures.Value;
@@ -35,20 +29,15 @@ import org.kapott.hbci.tools.StringUtil;
 
 /**
  * Ergebnis des Kreditkarten-Umsatzabrufs DKKKU/DIKKU.
- *
- * Die Buchungen werden zugleich als normale {@link GVRKUms.UmsLine}
- * bereitgestellt, damit Anwendungen ihre bestehende Umsatzverarbeitung
- * wiederverwenden koennen.
  */
-public class GVRKreditkartenUmsatz extends GVRKUms
+public class GVRKreditkartenUmsatzDK extends AbstractGVRKreditkartenUmsatz
 {
-    private final List<UmsLine> booked = new ArrayList<UmsLine>();
-
     /**
      * Fuegt einen von HBCI4Java dekodierten DIKKU-Umsatz hinzu.
      * @param data dekodierte Nachrichtendaten.
      * @param header Property-Prefix des Umsatzes.
      */
+    @Override
     public void addTransaction(Properties data, String header)
     {
         UmsLine line = new UmsLine();
@@ -67,47 +56,7 @@ public class GVRKreditkartenUmsatz extends GVRKUms
         String purpose = StringUtil.joinDescription(data.getProperty(header + ".purpose"),
                                                     data.getProperty(header + ".location"));
         line.addUsage(purpose != null ? purpose : "-");
-        booked.add(line);
-    }
-
-    /**
-     * @see org.kapott.hbci.GV_Result.GVRKUms#getFlatData()
-     */
-    @Override
-    public List<UmsLine> getFlatData()
-    {
-        return new ArrayList<UmsLine>(booked);
-    }
-
-    /**
-     * @see org.kapott.hbci.GV_Result.GVRKUms#getFlatDataUnbooked()
-     */
-    @Override
-    public List<UmsLine> getFlatDataUnbooked()
-    {
-        return Collections.emptyList();
-    }
-
-    private static Date parseDate(String value, String label)
-    {
-        String normalized = StringUtil.normalize(value);
-        if (normalized == null)
-            throw new IllegalArgumentException("DKKKU-Umsatz ohne " + label);
-
-        if (normalized.matches("[0-9]{8}"))
-            normalized = normalized.substring(0,4) + "-" +
-                         normalized.substring(4,6) + "-" +
-                         normalized.substring(6,8);
-
-        try
-        {
-            LocalDate date = LocalDate.parse(normalized);
-            return Date.from(date.atStartOfDay(ZoneId.systemDefault()).toInstant());
-        }
-        catch (RuntimeException e)
-        {
-            throw new IllegalArgumentException("Ungueltiges DKKKU-" + label,e);
-        }
+        addBooked(line);
     }
 
     private static Value parseValue(String amount, String currency, String creditDebit, boolean required)

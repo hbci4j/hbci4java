@@ -1,7 +1,7 @@
 /**********************************************************************
  *
  * This file is part of HBCI4Java.
- * Copyright (c) 2026 Franz Bettag
+ * Copyright (c) 2026 Franz Bettag, René Marth
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
@@ -23,7 +23,7 @@ package org.kapott.hbci.GV;
 
 import java.util.Properties;
 
-import org.kapott.hbci.GV_Result.GVRKreditkartenUmsatz;
+import org.kapott.hbci.GV_Result.AbstractGVRKreditkartenUmsatz;
 import org.kapott.hbci.exceptions.HBCI_Exception;
 import org.kapott.hbci.manager.HBCIHandler;
 import org.kapott.hbci.manager.HBCIUtilsInternal;
@@ -31,30 +31,28 @@ import org.kapott.hbci.manager.LogFilter;
 import org.kapott.hbci.status.HBCIMsgStatus;
 
 /**
- * Implementierung des von einigen Kreditinstituten angebotenen
- * Geschaeftsvorfalls zum Abruf von Kreditkartenumsaetzen (DKKKU/DIKKU).
+ * Gemeinsame Basis fuer den Abruf von Kreditkartenumsaetzen per DKKKU
+ * ({@link GVKreditkartenUmsatzDK}) und per HKKKU nach FinTS G112
+ * ({@link GVKreditkartenUmsatzHK}). Beide haben dieselben Parameter.
+ * @param <T> die Ergebnisklasse.
  */
-public class GVKreditkartenUmsatz extends HBCIJobImpl<GVRKreditkartenUmsatz>
+public abstract class AbstractGVKreditkartenUmsatz<T extends AbstractGVRKreditkartenUmsatz> extends HBCIJobImpl<T>
 {
-    /**
-     * @return der Lowlevelname.
-     */
-    public static String getLowlevelName()
-    {
-        return "KreditkartenUmsatz";
-    }
-
     /**
      * ct.
      * @param handler der HBCI-Handler.
+     * @param lowlevelName der Lowlevel-Name des Geschaeftsvorfalls.
+     * @param result die Ergebnisklasse.
      */
-    public GVKreditkartenUmsatz(HBCIHandler handler)
+    protected AbstractGVKreditkartenUmsatz(HBCIHandler handler, String lowlevelName, T result)
     {
-        super(handler,getLowlevelName(),new GVRKreditkartenUmsatz());
+        super(handler,lowlevelName,result);
 
+        // Kontoverbindung des Kartenemittenten. Bei HKKKU Pflicht, wenn die BPD sie verlangen
+        // (needaccount). Nur national: Kartenkonten haben in den UPD meist keine IBAN.
         addConstraint("my.country",      "KTV.KIK.country", "DE", LogFilter.FILTER_NONE);
-        addConstraint("my.blz",          "KTV.KIK.blz",     null, LogFilter.FILTER_MOST);
-        addConstraint("my.number",       "KTV.number",      null, LogFilter.FILTER_IDS);
+        addConstraint("my.blz",          "KTV.KIK.blz",     "",   LogFilter.FILTER_MOST);
+        addConstraint("my.number",       "KTV.number",      "",   LogFilter.FILTER_IDS);
         addConstraint("my.subnumber",    "KTV.subnumber",   "",   LogFilter.FILTER_MOST);
         addConstraint("cardnumber",      "cardnumber",      null, LogFilter.FILTER_IDS);
         addConstraint("cardsubnumber",   "cardsubnumber",   "",   LogFilter.FILTER_MOST);
@@ -80,8 +78,6 @@ public class GVKreditkartenUmsatz extends HBCIJobImpl<GVRKreditkartenUmsatz>
     protected void extractResults(HBCIMsgStatus msgstatus, String header, int idx)
     {
         Properties result = msgstatus.getData();
-        GVRKreditkartenUmsatz target = jobResult;
-
         for (int i=0; ; i++)
         {
             String transactionHeader = HBCIUtilsInternal.withCounter(header + ".transactions",i);
@@ -90,9 +86,9 @@ public class GVKreditkartenUmsatz extends HBCIJobImpl<GVRKreditkartenUmsatz>
 
             try
             {
-                target.addTransaction(result,transactionHeader);
+                jobResult.addTransaction(result,transactionHeader);
             }
-            catch (IllegalArgumentException e)
+            catch (IllegalArgumentException | ArithmeticException e)
             {
                 throw new HBCI_Exception("Kreditkartenumsatz konnte nicht gelesen werden",e);
             }
