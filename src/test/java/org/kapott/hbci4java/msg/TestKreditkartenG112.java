@@ -117,6 +117,51 @@ public class TestKreditkartenG112 extends AbstractTest
     }
 
     /**
+     * Prueft die Zwischensaldi, rueckwaerts gerechnet vom Kartensaldo der Antwort.
+     */
+    @Test
+    public void testZwischensaldo() throws Exception
+    {
+        // Kartensaldo +44 am 02.10., beide Umsaetze am selben Tag.
+        Properties data = parse("KreditkartenUmsatzHK","HIKKU:4:1:3+" + CARD + "++C:44,:EUR:20261002+20260930+20261031+" + FULL + "+" + MINIMAL);
+        String header = prefix(data,".transactions.bookingdate");
+
+        GVRKreditkartenUmsatzHK result = umsaetze(data,header);
+        result.setBalance(data,header + ".balance","2026-10-31");
+        List<UmsLine> lines = result.getFlatData();
+        // Die neueste Buchung hat den Kartensaldo, davor wird zurueckgerechnet.
+        assertAmount("44",lines.get(1).saldo.value);
+        assertAmount("41.5",lines.get(0).saldo.value);
+        Assert.assertEquals("EUR",lines.get(0).saldo.value.getCurr());
+        Assert.assertEquals(date(2026,10,2),lines.get(0).saldo.timestamp);
+
+        // Endet der Zeitraum vor dem Saldodatum, fehlen ggf. Buchungen: keine Saldi.
+        result = umsaetze(data,header);
+        result.setBalance(data,header + ".balance","2026-10-01");
+        Assert.assertNull(result.getFlatData().get(0).saldo);
+
+        // Liegt eine Buchung nach dem Saldodatum, passt der Saldo nicht: keine Saldi.
+        data.setProperty(header + ".balance.date","2026-10-01");
+        result = umsaetze(data,header);
+        result.setBalance(data,header + ".balance",null);
+        Assert.assertNull(result.getFlatData().get(0).saldo);
+
+        // Ohne Kartensaldo keine Saldi.
+        data.remove(header + ".balance.value");
+        result = umsaetze(data,header);
+        result.setBalance(data,header + ".balance",null);
+        Assert.assertNull(result.getFlatData().get(0).saldo);
+    }
+
+    private static GVRKreditkartenUmsatzHK umsaetze(Properties data, String header)
+    {
+        GVRKreditkartenUmsatzHK result = new GVRKreditkartenUmsatzHK();
+        result.addTransaction(data,header + ".transactions");
+        result.addTransaction(data,header + ".transactions_2");
+        return result;
+    }
+
+    /**
      * Prueft das Wire-Format von HIKKS mit allen optionalen Betraegen.
      */
     @Test

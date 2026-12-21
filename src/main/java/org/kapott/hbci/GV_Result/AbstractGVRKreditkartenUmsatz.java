@@ -21,14 +21,19 @@
 
 package org.kapott.hbci.GV_Result;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
+import org.kapott.hbci.structures.Saldo;
+import org.kapott.hbci.structures.Value;
 import org.kapott.hbci.tools.StringUtil;
 
 /**
@@ -57,6 +62,87 @@ public abstract class AbstractGVRKreditkartenUmsatz extends GVRKUms
     protected void addBooked(UmsLine line)
     {
         booked.add(line);
+    }
+
+    /**
+     * Setzt die Zwischensaldi der Umsaetze.
+     * Die Bank liefert keinen Saldo je Buchung, sondern nur den Kartensaldo nach der
+     * neuesten Buchung. Die Umsaetze werden nach Buchungsdatum sortiert und die Saldi
+     * von diesem Kartensaldo aus rueckwaerts berechnet. Liegt eine Buchung nach dem
+     * Datum des Kartensaldos, oder endet der abgefragte Zeitraum davor, bleiben die
+     * Saldi leer, weil dann nicht alle Buchungen bis zum Kartensaldo vorliegen.
+     * @param data die Antwortdaten.
+     * @param path Pfad des Kartensaldos, z.B. "...balance".
+     * @param endDate Ende des abgefragten Zeitraums oder NULL.
+     */
+    public void setBalance(Properties data, String path, String endDate)
+    {
+        if (booked.isEmpty() || data.getProperty(path + ".value") == null)
+            return;
+
+        Value balance = parseValue(data,path);
+        String date = data.getProperty(path + ".date");
+        Date balanceDate = date != null ? parseDate(date,"Saldodatum") : null;
+        Date end = endDate != null && !endDate.isBlank() ? parseDate(endDate,"Enddatum") : null;
+        setBalance(balance,balanceDate,end);
+    }
+
+    private void setBalance(Value balance, Date balanceDate, Date endDate)
+    {
+        if (balanceDate != null)
+        {
+            if (endDate != null && endDate.before(balanceDate))
+                return;
+            for (UmsLine line : booked)
+            {
+                if (line.bdate == null || line.bdate.after(balanceDate))
+                    return;
+            }
+        }
+
+        String curr = balance.getCurr();
+        for (UmsLine line : booked)
+        {
+            if (line.bdate == null || line.value == null)
+                return;
+            if (curr != null && line.value.getCurr() != null && !Objects.equals(curr,line.value.getCurr()))
+                return;
+        }
+
+        booked.sort(Comparator.comparing((UmsLine line) -> line.bdate));
+
+        BigDecimal saldo = balance.getBigDecimalValue();
+        for (int i=booked.size()-1; i>=0; i--)
+        {
+            UmsLine line = booked.get(i);
+            line.saldo = new Saldo();
+            line.saldo.timestamp = line.bdate;
+            line.saldo.value = new Value(saldo,curr != null ? curr : line.value.getCurr());
+            saldo = saldo.subtract(line.value.getBigDecimalValue());
+        }
+    }
+
+    /**
+     * Liest einen Betrag mit Soll/Haben-Kennzeichen.
+     * @param data die Antwortdaten.
+     * @param path Pfad des Betrags, z.B. "...balance".
+     * @return der Betrag, bei Soll negativ.
+     */
+    public static Value parseValue(Properties data, String path)
+    {
+        return new Value(parseAmount(data,path),data.getProperty(path + ".curr"));
+    }
+
+    /**
+     * Liest einen Betrag mit Soll/Haben-Kennzeichen.
+     * @param data die Antwortdaten.
+     * @param path Pfad des Betrags.
+     * @return der Betrag, bei Soll negativ.
+     */
+    protected static BigDecimal parseAmount(Properties data, String path)
+    {
+        BigDecimal value = new BigDecimal(StringUtil.normalizeDecimal(data.getProperty(path + ".value")));
+        return "D".equals(data.getProperty(path + ".CreditDebit")) ? value.negate() : value;
     }
 
     /**

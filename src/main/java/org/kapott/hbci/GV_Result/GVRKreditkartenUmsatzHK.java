@@ -73,22 +73,4 @@ public class GVRKreditkartenUmsatzHK extends AbstractGVRKreditkartenUmsatz
         line.addUsage(purpose != null ? purpose : "-");
         addBooked(line);
     }
-
-    /**
-     * Liest einen Betrag mit Soll-/Haben-Kennzeichen.
-     * @param data dekodierte Nachrichtendaten.
-     * @param path Property-Prefix des Betrags.
-     * @return der Betrag, bei Kennzeichen D negativ.
-     * @throws ArithmeticException bei mehr als zwei Nachkommastellen.
-     */
-    public static Value parseValue(Properties data, String path)
-    {
-        return new Value(parseAmount(data,path),data.getProperty(path + ".curr"));
-    }
-
-    private static BigDecimal parseAmount(Properties data, String path)
-    {
-        BigDecimal value = new BigDecimal(StringUtil.normalizeDecimal(data.getProperty(path + ".value")));
-        return "D".equals(data.getProperty(path + ".CreditDebit")) ? value.negate() : value;
-    }
 }
