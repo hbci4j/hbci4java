@@ -26,6 +26,7 @@ import java.util.Properties;
 import org.kapott.hbci.GV_Result.AbstractGVRKreditkartenUmsatz;
 import org.kapott.hbci.exceptions.HBCI_Exception;
 import org.kapott.hbci.manager.HBCIHandler;
+import org.kapott.hbci.manager.HBCIUtils;
 import org.kapott.hbci.manager.HBCIUtilsInternal;
 import org.kapott.hbci.manager.LogFilter;
 import org.kapott.hbci.status.HBCIMsgStatus;
@@ -91,6 +92,20 @@ public abstract class AbstractGVKreditkartenUmsatz<T extends AbstractGVRKreditka
             catch (IllegalArgumentException | ArithmeticException e)
             {
                 throw new HBCI_Exception("Kreditkartenumsatz konnte nicht gelesen werden",e);
+            }
+        }
+
+        String balance = header + ".balance";
+        if (result.getProperty(balance + ".value") != null)
+        {
+            try
+            {
+                jobResult.setBalance(result,balance,getLowlevelParam(getName() + ".enddate"));
+            }
+            catch (IllegalArgumentException | ArithmeticException e)
+            {
+                // Ohne lesbaren Kartensaldo bleiben die Zwischensaldi leer.
+                HBCIUtils.log("Kartensaldo nicht lesbar, keine Zwischensaldi: " + e.getMessage(),HBCIUtils.LOG_WARN);
             }
         }
     }
