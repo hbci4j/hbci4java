@@ -73,6 +73,41 @@ public class TestMT940Parse extends AbstractTest
     }
   }
 
+  /**
+   * Prüft, dass das optionale Tag :86: immer dem richtigen Umsatz zugeordnet wird, auch wenn
+   * es bei einem anderen Umsatz fehlt. Das :86: nach dem Schlusssaldo gehört zu keinem Umsatz.
+   * @throws Exception
+   */
+  @Test
+  public void test003() throws Exception
+  {
+    final String mt940 = new String(this.getBytes("test-mt940-003.sta"),StandardCharsets.ISO_8859_1);
+    GVRKUms ums = new GVRKUms();
+    ums.appendMT940Data(mt940);
+    final List<UmsLine> lines = ums.getFlatData();
+    Assert.assertEquals(4,lines.size());
+
+    Assert.assertEquals(-80000L,lines.get(0).value.getLongValue());
+    Assert.assertEquals("Miete November",String.join("",lines.get(0).usage));
+    Assert.assertEquals("VERMIETER",lines.get(0).other.name);
+
+    // Umsatz ohne :86:
+    Assert.assertEquals(-250L,lines.get(1).value.getLongValue());
+    Assert.assertNull(lines.get(1).gvcode);
+    Assert.assertNull(lines.get(1).other);
+    Assert.assertTrue(lines.get(1).usage.isEmpty());
+
+    Assert.assertEquals(300000L,lines.get(2).value.getLongValue());
+    Assert.assertEquals("Gehalt Oktober",String.join("",lines.get(2).usage));
+    Assert.assertEquals("MUSTERMANN GMBH",lines.get(2).other.name);
+
+    // Letzter Umsatz ohne :86:. Danach folgt nur noch das :86: des Kontoauszuges
+    Assert.assertEquals(-1000L,lines.get(3).value.getLongValue());
+    Assert.assertNull(lines.get(3).gvcode);
+    Assert.assertNull(lines.get(3).additional);
+    Assert.assertTrue(lines.get(3).usage.isEmpty());
+  }
+
 }
 
 
