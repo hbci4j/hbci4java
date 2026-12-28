@@ -93,6 +93,31 @@ public class Swift
     }
 
     
+    /**
+     * Liefert den Wert eines optionalen Tags, welches direkt auf ein anderes Tag folgt.
+     * @param st der Text.
+     * @param tag das vorangehende Tag.
+     * @param counter der Index des vorangehenden Tags, beginnend bei 0.
+     * @param next das gesuchte Tag.
+     * @return der Wert oder NULL, wenn auf das angegebene Tag kein oder ein anderes Tag folgt.
+     */
+    public static String getNextTagValue(String st, String tag, int counter, String next)
+    {
+        Matcher matcher=PATTERN_NL_TAG.matcher(st);
+        while (matcher.find())
+        {
+            if (!matcher.group().endsWith(":"+tag+":") || (counter--)>0)
+                continue;
+            
+            if (matcher.find() && matcher.group().endsWith(":"+next+":"))
+                return getTagValue(st.substring(matcher.start()),next,0);
+            
+            break;
+        }
+        
+        return null;
+    }
+    
     /* Removes the \r\n sequences which have no meaning */
     public static String packMulti(String st)
     {
