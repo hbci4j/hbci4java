@@ -674,7 +674,9 @@ public class GVRKUms
                         }
                     }
 
-                    String st_multi=Swift.getTagValue(st_tag,"86",ums_counter);
+                    // Das Tag :86: ist optional und darf daher nicht einfach mitgezaehlt werden. Sonst landet
+                    // es beim falschen Umsatz, wenn es bei einem der vorherigen Umsaetze fehlt
+                    String st_multi=Swift.getNextTagValue(st_tag,"61",ums_counter,"86");
                     if (st_multi!=null) {
                         line.gvcode=st_multi.substring(0,3);
                         st_multi=Swift.packMulti(st_multi.substring(3));
